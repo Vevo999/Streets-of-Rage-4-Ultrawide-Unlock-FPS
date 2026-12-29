@@ -1,0 +1,6 @@
+# Game files never go in this repository
+*.exe
+*.dll
+*.wem
+*.log
+!download/FNA3D.dll

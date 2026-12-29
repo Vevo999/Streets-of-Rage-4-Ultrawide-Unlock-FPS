@@ -1,0 +1,103 @@
+![Streets of Rage 4 Ultrawide + Unlock FPS: uma rua neon à noite que continua além de um quadro 16:9](assets/cover.jpg)
+
+# Streets of Rage 4 Ultrawide + Unlock FPS
+
+[English](README.md) | **Português**
+
+Um mod que faz o Streets of Rage 4 preencher telas ultrawide (21:9, 32:9 e outras) e desenha uma imagem por atualização do monitor, na velocidade original do jogo.
+
+## ⬇️ [Baixar o mod (FNA3D.dll)](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/FNA3D.dll)
+
+Um arquivo só, de 63 KB, para a versão Steam no Windows. Depois siga a [instalação em 4 passos](#instalar).
+
+> **Estado:** jogado em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz. As fases rodaram a 240 FPS, na velocidade normal. Outros formatos, como 32:9, e outras taxas de atualização só foram conferidos em simulações fora do jogo. Uma campanha completa, o modo online e o Linux/Steam Deck não foram testados.
+
+## O que o mod faz
+
+| | Jogo original | Com o mod |
+| --- | --- | --- |
+| **Fases** | Imagem 16:9 | A câmera abre para os lados e preenche a tela |
+| **Área de luta** | Para nas bordas do 16:9 | Você anda até a borda real da tela, e os inimigos entram por ela |
+| **Cenário que falta** | Não aparece em 16:9 | Os vazios depois do fim da fase são preenchidos com cenário nítido, atrás dos personagens |
+| **Menus** | 16:9 | Os fundos cobrem a tela; textos e botões mantêm o tamanho |
+| **Cutscenes** | 16:9 | O vídeo aparece inteiro, sem cortes, e alarga aos poucos em direção às laterais |
+| **Taxa de quadros** | 60 FPS | Acompanha o monitor nas fases (144 Hz = 144 FPS); os menus ficam em 60 |
+
+**A velocidade do jogo não muda.** Golpes e física continuam em 60 passos por segundo, como o jogo foi projetado. O mod desenha imagens extras entre esses passos, então personagens, inimigos, objetos e câmera se movem com mais suavidade.
+
+**O que ele não faz:** não cria novos desenhos de animação, então as poses desenhadas à mão trocam no ritmo original. Ele nunca altera o `SOR4.exe`: todas as mudanças são feitas na memória, com o jogo aberto.
+
+## Instalar
+
+Você precisa da versão Steam no Windows.
+
+1. **Feche o jogo e abra a pasta dele.** Na Steam, clique com o botão direito em Streets of Rage 4, escolha **Gerenciar > Explorar arquivos locais** e abra a pasta `x64`.
+2. **Renomeie o arquivo do jogo** `FNA3D.dll` para `FNA3D_orig.dll`. Não apague: o mod precisa dele.
+3. **[Baixe o FNA3D.dll do mod](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/FNA3D.dll)** e coloque na mesma pasta `x64`.
+4. **Abra o jogo pela Steam** e escolha nas opções a resolução do seu monitor.
+
+A pasta deve ficar assim:
+
+```
+Streets of Rage 4\x64\
+  SOR4.exe          o jogo, sem alteração
+  FNA3D.dll         o mod (63 KB)
+  FNA3D_orig.dll    o arquivo do próprio jogo, renomeado (738 KB)
+```
+
+**Funcionou?** Abra o `ultrawide.log` na pasta `x64`. Ele deve conter `OK: ultrawide fix v8b applied`.
+
+Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Configurações > Sistema > Tela > Tela avançada**.
+
+## Opções
+
+| O que você quer | Como fazer |
+| --- | --- |
+| Alternar entre 60 FPS e desbloqueado durante o jogo | Aperte **F8** |
+| Ficar sempre em 60 FPS | Crie um arquivo vazio chamado `fps60.txt` em `x64` |
+| Manter a área de luta original em 16:9 para jogar online | Crie um arquivo vazio chamado `ultrawide_online.txt` em `x64` |
+
+Reinicie o jogo depois de criar ou apagar um desses arquivos. O Windows pode esconder o final `.txt`, então confira se o nome não ficou `fps60.txt.txt`.
+
+### Jogar online
+
+A área de luta maior pode dessincronizar a partida com quem não usa o mesmo mod e o mesmo formato de tela. Crie o `ultrawide_online.txt` antes de jogar online. A imagem continua ultrawide, e só os limites da jogabilidade voltam ao 16:9.
+
+## Desinstalar
+
+1. Feche o jogo.
+2. Em `x64`, apague o `FNA3D.dll` do mod.
+3. Renomeie o `FNA3D_orig.dll` de volta para `FNA3D.dll`.
+
+Você também pode apagar o `ultrawide.log` e os arquivos `.txt` que criou.
+
+## Problemas comuns
+
+- **O jogo não abre:** confira se `FNA3D.dll` e `FNA3D_orig.dll` estão os dois em `x64`. Se continuar falhando, desinstale o mod e [abra uma issue](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/issues).
+- **O mod sumiu depois de uma atualização ou verificação de arquivos:** a Steam colocou o `FNA3D.dll` original de volta. Apague o `FNA3D_orig.dll` antigo e repita a instalação.
+- **O log diz "unknown game version":** a atualização mudou o código do jogo. O mod se desliga e o jogo roda normalmente.
+- **O log diz "renderer is not D3D11":** a imagem continua larga, mas as laterais vazias não são preenchidas.
+- **O Windows ou o antivírus avisa sobre o arquivo:** a DLL não tem assinatura digital paga e altera o jogo na memória, e alguns antivírus desconfiam disso. O código completo está em [src](src), e a soma de verificação está em [SHA256SUMS.txt](download/SHA256SUMS.txt).
+- **Algo ficou estranho:** abra uma issue com um print, a fase, a sua resolução e taxa de atualização, e o `ultrawide.log`.
+
+## Limites conhecidos
+
+- Nas arenas pequenas, principalmente em 32:9, a área depois do fim da fase não tem chão, então não dá para andar nela.
+- Onde falta muito cenário, pode aparecer alguma repetição.
+- Nas cutscenes, o que está perto das laterais parece mais largo, até cerca do dobro bem na ponta em 21:9. Em 32:9, as pontas são completadas com um reflexo escurecido.
+- A suavização pode atrasar a imagem em cerca de 2 centésimos de segundo.
+
+## Para desenvolvedores
+
+Quem só quer jogar não precisa desta parte. A DLL entra no lugar da biblioteca gráfica do jogo, repassa as chamadas ao `FNA3D_orig.dll` e altera o código do jogo na memória. Antes disso ela confere os bytes esperados e, se forem diferentes, não muda nada.
+
+Compile com o mingw-w64 executando `src/build.sh`.
+
+- `src/uw.c`: carregamento, conferência da versão e alterações.
+- `src/hooks.c`: câmera e limites da jogabilidade.
+- `src/fill.c`: preenchimento das laterais, menus e cutscenes (Direct3D 11).
+- `src/fps.c`: ritmo dos quadros e suavização do movimento.
+
+## Créditos
+
+Streets of Rage 4 pertence aos seus desenvolvedores e distribuidores. Este é um mod de fã, não oficial, sem vínculo com eles nem aprovação deles, e você precisa ter o jogo. O repositório não contém arquivos do jogo, e a capa é uma arte original feita para o mod.

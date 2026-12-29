@@ -6,7 +6,11 @@ typedef struct{float x,y;}V2; typedef struct{float x,y,z;}V3; typedef struct{flo
 int uw_extra, uw_narrow_gameplay, f_scene, f_clear, f_cut, f_bg, f_world, f_hud, f_video; float f_gl=-1e9f, f_gr=1e9f;
 static float g_dx; static V3*g_pos; static float g_halfh;
 
-int uw_wide(void){ return uw_on && scrH>0 && (long long)scrW*9>(long long)scrH*16+scrH/8; }
+int uw_wide(void){
+#ifdef FPS_ONLY
+  return 0;
+#endif
+  return uw_on && scrH>0 && (long long)scrW*9>(long long)scrH*16+scrH/8; }
 static float ratio(void){ return uw_wide()?(float)scrW/scrH:16.f/9; }
 
 /* ---- limits of the camera zone of the level (polygon edges, world units) ---- */
@@ -67,15 +71,21 @@ static void h_view_done(Regs*r){ /* camera shake is applied now; same local vari
 static void h_clear(Regs*r){ f_clear=1; f_world=1; f_scene=1; f_hud=0; }
 static void h_bg(Regs*r){ f_bg=1; }  /* background drawn, characters not yet */
 static void h_cut(Regs*r){ f_cut=1; } /* scene drawn, HUD not yet */
-static void h_video(Regs*r){ f_video=1; }
+static void h_video(Regs*r){ f_video=1; uw_step="drawing a video"; }
 static const Hook H[]={
+#ifndef FPS_ONLY
   {0x186cd0,0x52ba40,0,r_hud},{0x3be96f,0x52ba40,0,r_hud},{0x3d4c5c,0x52ba40,0,r_bounds},
   {0x3d64a2,0x3d4710,h_reset,0},{0x3d6a5c,0x5729a0,h_shape,0},
   {0x366a53,0x3b71b0,h_view,0},{0x366a58,0x422cf0,h_view_done,0},
   {0x3c1ddb,0x51f350,h_clear,0},{0x3c4187,0x0d5e60,h_cut,0},{0x3c2b5b,0x8c7600,h_bg,0},{0x44a929,0x3d3ef0,0,r_leftw},{0x5792cd,0x52e770,h_video,0},
+#endif
   {0x2eafff,0x5ab5f0,(void*)fps_tick,0},{0x2e035a,0x366930,fps_draw,0},{0x2e0370,0x2fa4f0,(void*)fps_drawn,0},{0x2e037a,0x2de860,(void*)fps_drawn_level,0}};
 const unsigned uw_walls[]={0x386df0,0x426da4,0x426db7,0x4279ab,0x4279bf,0x4279e4,0x44a94a,0x4762c2,0x4a7861,0x4bcb44};
+#ifdef FPS_ONLY
+const int uw_nwalls=0;
+#else
 const int uw_nwalls=sizeof uw_walls/sizeof uw_walls[0];
+#endif
 const Hook*uw_hooks(int*n){*n=sizeof H/sizeof H[0];return H;}
 #ifdef UW_TEST
 __declspec(dllexport) void uwt_poly(int*arr){ void*sh=arr; Regs r={0}; r.rcx=(ULONG_PTR)&sh; h_reset(0); h_shape(&r); }

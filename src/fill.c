@@ -72,7 +72,7 @@ static int init(void*fdev){
   D3D_FEATURE_LEVEL fl=ID3D11Device_GetFeatureLevel(dev),got;
   if(FAILED(ID3D11Device1_CreateDeviceContextState(dev1,0,&fl,1,D3D11_SDK_VERSION,&IID_ID3D11Device1,&got,&mine))){uw_log("fill: no context state\r\n");return 0;}
   if(SUCCEEDED(ID3D11DeviceContext_QueryInterface(ctx,&IID_ID3D10Multithread,(void**)&mt)))ID3D10Multithread_SetMultithreadProtected(mt,TRUE);
-  HMODULE m=LoadLibraryExA("d3dcompiler_47.dll",0,LOAD_LIBRARY_SEARCH_SYSTEM32); COMP f=m?(COMP)GetProcAddress(m,"D3DCompile"):0;
+  HMODULE m=LoadLibraryExA("d3dcompiler_47.dll",0,LOAD_LIBRARY_SEARCH_SYSTEM32); if(!m)m=LoadLibraryA("d3dcompiler_47.dll"); COMP f=m?(COMP)GetProcAddress(m,"D3DCompile"):0;
   if(!f){uw_log("fill: d3dcompiler_47.dll missing\r\n");return 0;}
   ID3DBlob*b; 
   if(!(b=comp(f,"vs","vs_4_0")))return 0; ID3D11Device_CreateVertexShader(dev,ID3D10Blob_GetBufferPointer(b),ID3D10Blob_GetBufferSize(b),0,&vs);REL(b);
@@ -95,8 +95,8 @@ static void pass(ID3D11RenderTargetView*rt,float w,float h,ID3D11PixelShader*ps,
   ID3D11DeviceContext_PSSetShader(ctx,ps,0,0); ID3D11DeviceContext_Draw(ctx,3,0);
 }
 static int run(void*fdev,int mode){
-  int ok=0; if(!uw_wide()||state<0)return 0; if(!state&&!init(fdev))return 0;
-  if(mt)ID3D10Multithread_Enter(mt);
+  int ok=0; const char*was=uw_step; if(!uw_wide()||state<0||uw_level>1)return 0; if(!state&&!init(fdev))return 0;
+  uw_step=mode==2?"filling the sides of a video":mode?"filling the sides of a menu":"filling the sides of a level"; if(mt)ID3D10Multithread_Enter(mt);
   ID3D11RenderTargetView*rt=0; ID3D11Resource*res=0; ID3D11Texture2D*t=0; D3D11_TEXTURE2D_DESC d;
   ID3D11DeviceContext_OMGetRenderTargets(ctx,1,&rt,0); if(!rt)goto end;
   ID3D11RenderTargetView_GetResource(rt,&res); if(FAILED(ID3D11Resource_QueryInterface(res,&IID_ID3D11Texture2D,(void**)&t)))goto end;
@@ -114,7 +114,7 @@ static int run(void*fdev,int mode){
     pass(rcov,scrW,1,pcov,scopy,0); pass(rbnd,3,1,pbnd,scopy,scov); pass(rt,scrW,scrH,pfill,scopy,sbnd);
     ID3D11RenderTargetView*zr=0; ID3D11ShaderResourceView*zs[2]={0,0}; ID3D11DeviceContext_OMSetRenderTargets(ctx,1,&zr,0); ID3D11DeviceContext_PSSetShaderResources(ctx,0,2,zs);
     ID3D11DeviceContext1_SwapDeviceContextState(ctx1,old,0); REL(old); ok=1; }
-end: REL(t);REL(res);REL(rt); if(mt)ID3D10Multithread_Leave(mt);
+end: REL(t);REL(res);REL(rt); if(mt)ID3D10Multithread_Leave(mt); uw_step=was;
   return ok;
 }
 static int filled;
@@ -124,8 +124,8 @@ static void cut(void*d){ if(f_bg){f_bg=0;filled=1;run(d,0);} if(f_cut){f_cut=0;f
 /* ---- wrapped FNA3D functions ---- */
 static void*s_win; static int s_int,s_n;
 static void pres(PP*p){if(p){scrW=p->w;scrH=p->h;s_win=p->win;s_int=p->interval;s_n=0;}}
-X void*FNA3D_CreateDevice(PP*p,unsigned char dbg){static void*(*FNA3D_CreateDevice_o)(PP*,unsigned char);drop_all();pres(p);return FN(FNA3D_CreateDevice)(p,dbg);}
-X void FNA3D_DestroyDevice(void*d){static void(*FNA3D_DestroyDevice_o)(void*);drop_all();FN(FNA3D_DestroyDevice)(d);}
+X void*FNA3D_CreateDevice(PP*p,unsigned char dbg){static void*(*FNA3D_CreateDevice_o)(PP*,unsigned char);uw_quit=0;drop_all();pres(p);return FN(FNA3D_CreateDevice)(p,dbg);}
+X void FNA3D_DestroyDevice(void*d){static void(*FNA3D_DestroyDevice_o)(void*);uw_quit=1;drop_all();FN(FNA3D_DestroyDevice)(d);}
 X void FNA3D_ResetBackbuffer(void*d,PP*p){static void(*FNA3D_ResetBackbuffer_o)(void*,PP*);pres(p);drop_tex();FN(FNA3D_ResetBackbuffer)(d,p);}
 X void FNA3D_Clear(void*d,int o,V4*c,float z,int s){static void(*FNA3D_Clear_o)(void*,int,V4*,float,int);V4 k; cut(d);
   if(f_clear){f_clear=0;if(c&&uw_wide()){k=*c;clr[0]=k.x;clr[1]=k.y;clr[2]=k.z;k.w=0;c=&k;}} FN(FNA3D_Clear)(d,o,c,z,s);}

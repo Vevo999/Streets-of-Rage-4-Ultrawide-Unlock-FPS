@@ -19,7 +19,7 @@ EXPORTS
  FNA3D_CreateTexture2D=FNA3D_orig.FNA3D_CreateTexture2D @17
  FNA3D_CreateTexture3D=FNA3D_orig.FNA3D_CreateTexture3D @18
  FNA3D_CreateTextureCube=FNA3D_orig.FNA3D_CreateTextureCube @19
- FNA3D_DestroyDevice=FNA3D_orig.FNA3D_DestroyDevice @20
+ FNA3D_DestroyDevice @20
  FNA3D_DrawIndexedPrimitives=FNA3D_orig.FNA3D_DrawIndexedPrimitives @21
  FNA3D_DrawInstancedPrimitives=FNA3D_orig.FNA3D_DrawInstancedPrimitives @22
  FNA3D_DrawPrimitives=FNA3D_orig.FNA3D_DrawPrimitives @23

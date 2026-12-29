@@ -9,24 +9,52 @@
 #ifdef FPS_ONLY /* unlocked fps only, for 16:9: no ultrawide change at all */
 #define N 0u
 #define LOGFILE "unlockfps.log"
-#define TITLE "unlock fps v1 (16:9)"
+#define TITLE "unlock fps v2 (16:9)"
 #else
 #define N (sizeof patches/sizeof patches[0])
 #define LOGFILE "ultrawide.log"
-#define TITLE "ultrawide fix v8b"
+#define TITLE "ultrawide fix v9"
 #endif
-static HMODULE self;
+#define PL 1100
+#define SAFEFILE "mod_safe.txt"
+static HMODULE self; void guard(void); /* crash.c */
 int uw_on, scrW, scrH;
 
-static void path_of(char*p,const char*name){ /* p: MAX_PATH+40 */
-  DWORD n=GetModuleFileNameA(self,p,MAX_PATH); while(n&&p[n-1]!='\\')n--; lstrcpyA(p+n,name);
+static void path_of(WCHAR*p,const char*name){ /* p: PL; wide, so folders with any letters work */
+  DWORD n=GetModuleFileNameW(self,p,PL-40); while(n&&p[n-1]!='\\')n--; for(;(p[n]=(unsigned char)*name);n++)name++;
 }
-int uw_marker(const char*name){ char p[MAX_PATH+40]; path_of(p,name); return GetFileAttributesA(p)!=INVALID_FILE_ATTRIBUTES; }
+int uw_marker(const char*name){ WCHAR p[PL]; path_of(p,name); return GetFileAttributesW(p)!=INVALID_FILE_ATTRIBUTES; }
 void uw_log(const char*s){
-  static int started; char p[MAX_PATH+40]; DWORD w; path_of(p,LOGFILE);
-  HANDLE h=CreateFileA(p,FILE_APPEND_DATA,FILE_SHARE_READ,0,started?OPEN_ALWAYS:CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0);
+  static int started; WCHAR p[PL]; DWORD w; path_of(p,LOGFILE);
+  HANDLE h=CreateFileW(p,FILE_APPEND_DATA,FILE_SHARE_READ,0,started?OPEN_ALWAYS:CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0);
   started=1; if(h==INVALID_HANDLE_VALUE)return; WriteFile(h,s,lstrlenA(s),&w,0); CloseHandle(h);
 }
+/* Safe start: counts the times in a row that the game closed by an error. Two in a row turn off one part of
+   the mod at the next start: 1 high fps, 2 also the sides drawn on the GPU, 3 everything. A normal exit
+   forgets a single error. Another version of the mod, or deleting mod_safe.txt, starts from zero. */
+int uw_level; static int fails;
+static void fails_save(int n){ WCHAR p[PL]; char b[128]; DWORD w; path_of(p,SAFEFILE); fails=n;
+  if(!n){DeleteFileW(p);return;}
+  HANDLE h=CreateFileW(p,GENERIC_WRITE,0,0,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0); if(h==INVALID_HANDLE_VALUE)return;
+  wsprintfA(b,"%d %s\r\n",n,TITLE); WriteFile(h,b,lstrlenA(b),&w,0); CloseHandle(h); }
+static void fails_load(void){ WCHAR p[PL]; char b[128]={0},t[64]; DWORD r=0; path_of(p,SAFEFILE); fails=uw_level=0;
+  HANDLE h=CreateFileW(p,GENERIC_READ,FILE_SHARE_READ,0,OPEN_EXISTING,0,0); if(h==INVALID_HANDLE_VALUE)return;
+  ReadFile(h,b,sizeof b-1,&r,0); CloseHandle(h); if(b[0]<'1'||b[0]>'6'||b[1]!=' ')return;
+  lstrcpyA(t,TITLE); if(memcmp(b+2,t,lstrlenA(t)))return; fails=b[0]-'0'; uw_level=fails/2;
+#ifdef FPS_ONLY
+  if(uw_level)uw_level=3; /* there is only one part */
+#endif
+}
+void uw_failed(void){ if(fails<6)fails_save(fails+1); }
+/* the game's own DLL must be next to this one, under its new name */
+static int install_error(void){ WCHAR p[PL]; WIN32_FILE_ATTRIBUTE_DATA a; const char*m=0; path_of(p,"FNA3D_orig.dll");
+  if(!GetFileAttributesExW(p,GetFileExInfoStandard,&a))m="FNA3D_orig.dll is missing. Rename the game's own FNA3D.dll to FNA3D_orig.dll before copying the mod.";
+  else if(!a.nFileSizeHigh&&a.nFileSizeLow<300000)m="FNA3D_orig.dll is an old copy of the mod, not the game's file. Delete both files, verify the game files on Steam and install again.";
+  if(!m)return 0; uw_log("ERROR: "); uw_log(m); uw_log("\r\n");
+#ifndef UW_TEST
+  MessageBoxA(0,m,"Streets of Rage 4 mod: wrong installation",MB_ICONERROR|MB_SETFOREGROUND);
+#endif
+  return 1; }
 static int put(unsigned char*d,const unsigned char*s,unsigned n){
   DWORD old,tmp; if(!VirtualProtect(d,n,PAGE_EXECUTE_READWRITE,&old))return 0;
   memcpy(d,s,n); VirtualProtect(d,n,old,&tmp); FlushInstructionCache(GetCurrentProcess(),d,n); return 1;
@@ -48,7 +76,7 @@ static unsigned char*imm(unsigned char*c,const void*v){ memcpy(c,&v,8); return c
 static unsigned char*stub_pre(unsigned char*c,void(*fn)(Regs*),void*orig){
   c=emit(c,"50 41 53 41 52 41 51 41 50 52 51 55 48 89 e5 48 81 ec 80 00 00 00 48 83 e4 f0"); /* push..; mov rbp,rsp; sub rsp,80; and rsp,-16 */
   c=emit(c,"0f 11 44 24 20 0f 11 4c 24 30 0f 11 54 24 40 0f 11 5c 24 50 0f 11 64 24 60 0f 11 6c 24 70"); /* xmm0-5 */
-  c=emit(c,"48 89 e9 0f 28 cb 49 89 f0 48 b8"); c=imm(c,(void*)fn); c=emit(c,"ff d0"); /* rcx=rbp; call fn(regs, -, rsi of the caller) */
+  c=emit(c,"48 89 e9 0f 28 cb 49 89 f0 49 b9"); c=imm(c,(void*)fn); c=emit(c,"48 b8"); c=imm(c,(void*)guard); c=emit(c,"ff d0"); /* rcx=rbp; guard: fn(regs, -, rsi of the caller) */
   c=emit(c,"0f 10 44 24 20 0f 10 4c 24 30 0f 10 54 24 40 0f 10 5c 24 50 0f 10 64 24 60 0f 10 6c 24 70");
   c=emit(c,"48 89 ec 5d 59 5a 41 58 41 59 41 5a 41 5b 58 ff 25 00 00 00 00"); return imm(c,orig);
 }
@@ -118,14 +146,18 @@ __declspec(dllexport) int uw_apply(unsigned char*base){
   { unsigned char b[7]={0xe9,0,0,0,0,0x90,0x90}; int rel=(int)(rat-(base+RW+5)); memcpy(b+1,&rel,4); put(base+RW,b,7); }
 #endif
   for(i=0;i<4;i++){ unsigned char b[7]={0xe9,0,0,0,0,0x90,0x90}; int rel=(int)(fat[i]-(base+fj[i].rva+5)); memcpy(b+1,&rel,4); put(base+fj[i].rva,b,fj[i].n); }
-  uw_on=1; uw_log("OK: " TITLE " applied\r\n");
+  uw_on=1; uw_log("OK: " TITLE " applied\r\n"); crash_init(base,size,self);
 #ifndef FPS_ONLY
   if(uw_marker("ultrawide_online.txt")){ uw_narrow_gameplay=1; uw_log("ultrawide_online.txt found: gameplay limits stay 16:9\r\n"); }
 #endif
   return 0;
 }
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
-  if(r==DLL_PROCESS_ATTACH){self=h;DisableThreadLibraryCalls(h);uw_apply((unsigned char*)GetModuleHandleA(0));}
+  if(r==DLL_PROCESS_ATTACH){self=h;DisableThreadLibraryCalls(h); if(install_error())return TRUE;
+    fails_load(); if(uw_level){char b[256];wsprintfA(b,"SAFE START %d: the game closed by an error %d times, %s. Delete mod_safe.txt to try everything again.\r\n",uw_level,fails,
+      uw_level>2?"the mod is off":uw_level==2?"high fps and side pictures are off":"high fps is off");uw_log(b);}
+    if(uw_level<3)uw_apply((unsigned char*)GetModuleHandleA(0));}
+  if(r==DLL_PROCESS_DETACH&&x&&!uw_closing&&(fails&1))fails_save(fails-1);
   return TRUE;
 }
 #ifdef UW_TEST

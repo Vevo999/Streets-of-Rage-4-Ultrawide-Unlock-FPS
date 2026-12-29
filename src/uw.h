@@ -8,6 +8,9 @@ extern const unsigned uw_walls[]; extern const int uw_nwalls; extern int uw_extr
 extern int uw_on, uw_narrow_gameplay, scrW, scrH;
 void uw_log(const char*);
 int uw_marker(const char*);
+/* crash.c */
+void crash_init(unsigned char*base,DWORD size,HMODULE self); extern const char*volatile uw_step; int uw_main_thread(void);
+extern int uw_level, uw_closing, uw_quit; void uw_failed(void); /* safe start */
 /* frame state written by hooks.c, consumed by fill.c */
 extern int f_scene, f_clear, f_cut, f_bg, f_world, f_hud, f_video;
 extern float f_gl, f_gr;            /* scenery limits of this frame in pixels */

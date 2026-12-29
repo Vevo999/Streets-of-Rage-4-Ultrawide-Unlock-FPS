@@ -5,3 +5,5 @@
 *.log
 !download/FNA3D.dll
 !download/fps-only/FNA3D.dll
+!download/previous/FNA3D.dll
+!download/previous/fps-only/FNA3D.dll

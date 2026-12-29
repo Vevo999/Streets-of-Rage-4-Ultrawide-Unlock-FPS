@@ -34,22 +34,24 @@ static void ui_clock(int stop){
 /* ---- refresh rate and pacing ---- */
 void fps_refresh(void*win){
   static int (*idx)(void*); static int(*mode)(int,void*); struct{unsigned f;int w,h,hz;void*d;}m={0}; char b[128]; int hz=0,on,i=-1; static int said;
-  if(off<0)off=uw_marker("fps60.txt");
+  if(off<0)off=uw_level>0||uw_marker("fps60.txt");
   if(!mode){HMODULE s=GetModuleHandleA("SDL2.dll"); if(s){idx=(void*)GetProcAddress(s,"SDL_GetWindowDisplayIndex");mode=(void*)GetProcAddress(s,"SDL_GetCurrentDisplayMode");}}
   if(idx&&mode&&win){i=idx(win); if(i>=0&&mode(i,&m)==0)hz=m.hz;}
   if(hz<=1){DEVMODEA q; memset(&q,0,sizeof q); q.dmSize=sizeof q; if(EnumDisplaySettingsA(0,ENUM_CURRENT_SETTINGS,&q))hz=q.dmDisplayFrequency;}
   f_cap=uw_on&&!off&&hz>65&&hz<=1000; on=f_cap&&f_mode;
   if(said&&hz==fps_hz&&on==fps_on)return; said=1;
   fps_hz=hz; fps_on=on; if(!on){fps_skip=0;ui_clock(0);}
-  wsprintfA(b,"screen %d refresh %d Hz: %s\r\n",i,hz,on?"unlocked in levels, menus at 60":off?"off (fps60.txt)":f_cap?"original 60 fps, F8 changes":"original 60 fps"); uw_log(b);
+  wsprintfA(b,"screen %d refresh %d Hz: %s\r\n",i,hz,on?"unlocked in levels, menus at 60":off?"off (fps60.txt or safe start)":f_cap?"original 60 fps, F8 changes":"original 60 fps"); uw_log(b);
 }
 void fps_wait(int vsync_off){ /* before showing a picture */
   if(!fps_on)return; if(!q_freq){LARGE_INTEGER f;QueryPerformanceFrequency(&f);q_freq=f.QuadPart;}
   ll p=q_freq/fps_hz,t=now(),lim=vsync_off?q_next+p:q_shown+p*17/20; /* loose guard if the driver forces vsync off */
   if(lim-t>p)lim=t; 
-  while(t<lim){YieldProcessor();t=now();}
+  while(t<lim){if(lim-t>q_freq/2000)SwitchToThread();else YieldProcessor();t=now();} /* leaves the processor to the other threads of the game */
   q_next=t-lim>p/2?t:lim;
 }
+static DWORD m_tid; int uw_main_thread(void){return m_tid&&m_tid==GetCurrentThreadId();}
+void fps_giveup(void); /* below */
 /* numbers for the log: what the game does in each mode */
 static struct{ll t0;unsigned d,k;int f0,f1,lv,fr,ok,bad,ent;double dt;ll real,drawn;}M;
 static int pl_real,pl_draw,ok_real,ok_draw;
@@ -61,7 +63,7 @@ static void m_log(void){ static int nl,nm; char b[320]; int lv=M.lv>=30; if(lv?n
   wsprintfA(b+lstrlenA(b),", interface clock %s\r\n",k_state==1?"ok":k_state?"NOT FOUND":"unused"); uw_log(b); }
 void fps_shown(void){ /* after showing a picture */
   if(!q_freq){LARGE_INTEGER f;QueryPerformanceFrequency(&f);q_freq=f.QuadPart;}
-  q_prev=q_shown; q_shown=now(); fps_draws++; play=play_new; play_new=0; M.fr+=play; ui_clock(fps_on&&!ticked);
+  m_tid=GetCurrentThreadId(); q_prev=q_shown; q_shown=now(); fps_draws++; play=play_new; play_new=0; M.fr+=play; ui_clock(fps_on&&!ticked);
   static int down; int k=(GetAsyncKeyState(VK_F8)&0x8000)!=0;
   if(k&&!down&&f_cap){DWORD p=0;GetWindowThreadProcessId(GetForegroundWindow(),&p);
     if(p==GetCurrentProcessId()){m_log();f_mode=!f_mode;fps_on=f_mode!=0;fps_skip=0;ui_clock(0);m_reset();char b[64];wsprintfA(b,"F8: mode %d\r\n",f_mode);uw_log(b);}}
@@ -133,6 +135,8 @@ static u8*player(u8*sc){ int n,i; if(!sc)return 0; u8*c=list_items(*(u8**)(sc+0x
   for(i=0;i<n;i++){u8*o=*(u8**)(c+8*i); if(is_a(o,MT(0x1410429a0))&&*(int*)(o+0x28)!=-1&&is_body(*(u8**)(o+8)))return *(u8**)(o+8);} return 0; }
 static void m_player(u8*state,int*last,ll*sum,int*ok){ u8*b=player(scene_of(state)); if(!b){*ok=0;return;}
   int x=*(int*)(b+0x40),d=abs(x-*last); if(*ok&&d<(3<<16))*sum+=d; *ok=1; *last=x; }
+/* an error in the code above: go back to the original 60 fps for good */
+void fps_giveup(void){off=1;f_cap=0;fps_on=0;fps_skip=0;drawn=0;t_ok=0;nrec=0;ui_clock(0);}
 /* ---- called by the game ---- */
 int fps_limit(ll*L){ /* limiter: step not due yet. 1 = go on drawing, 0 = wait as the original does */
   l_per=L[0]; l_base=L[1]-L[2]; return fps_on&&play; } /* menus: always the original timing */
@@ -140,7 +144,7 @@ static int zone_seen,zone_new;
 void fps_tick(Regs*r,ULONG_PTR x,u8*holder){ /* before each step of the game */
   if(!base_mt)base_mt=(ULONG_PTR)GetModuleHandleA(0)+0x1049420;
   u8*s=*(u8**)(holder+0x58); if(drawn){drawn=0;walk(s,2,0);uw_cam_set(g_sl,g_sx);}
-  ticked=1;fps_skip=0;ui_clock(0);fps_ticks++;l_base+=l_per; 
+  uw_step="game step"; ticked=1;fps_skip=0;ui_clock(0);fps_ticks++;l_base+=l_per; 
   if(s){m_player(s,&pl_real,&M.real,&ok_real);}
   if(!fps_on||f_mode!=1||!s){t_ok=0;return;}
   int f=*(int*)(s+0x40),cont=t_ok&&(f==t_frame||f==t_frame+1);
@@ -150,7 +154,7 @@ void fps_tick(Regs*r,ULONG_PTR x,u8*holder){ /* before each step of the game */
 }
 static void fps_draw2(u8*s);
 void fps_draw(Regs*r){ /* rcx = state, before drawing */
-  u8*s=(u8*)r->rcx; uw_cam_get(&g_sl,&g_sx);
+  u8*s=(u8*)r->rcx; uw_step="drawing the level"; uw_cam_get(&g_sl,&g_sx);
   if(s){int f=*(int*)(s+0x40);if(M.f0<0||f<M.f1)M.f0=f;M.f1=f;M.lv++;M.dt+=*(float*)((((ULONG_PTR)r-0x80)&~15ULL)+0x30); /* xmm1 saved by the stub */
     }
   fps_draw2(s); if(s)m_player(s,&pl_draw,&M.drawn,&ok_draw);
@@ -164,7 +168,7 @@ static void fps_draw2(u8*s){ if(!fps_on||!t_ok||!s||l_per<=0)return;
 }
 void fps_drawn(Regs*r,ULONG_PTR x,u8*holder){ /* after drawing */
   if(drawn){drawn=0;walk(*(u8**)(holder+0x58),2,0);uw_cam_set(g_sl,g_sx);}
-  ticked=0;fps_skip=fps_on;
+  ticked=0;fps_skip=fps_on; uw_step="level drawn";
 }
 void fps_drawn_level(Regs*r,ULONG_PTR x,u8*holder){play_new=1;fps_drawn(r,x,holder);} /* no menu over the level */
 /* list filled by the steps and used by the drawing: keep it until the next step */

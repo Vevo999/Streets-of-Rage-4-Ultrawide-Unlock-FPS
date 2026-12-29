@@ -15,9 +15,20 @@ Um mod que faz o Streets of Rage 4 preencher telas ultrawide (21:9, 32:9 e outra
 
 As duas são para a versão Steam no Windows e se instalam do mesmo jeito, em [4 passos](#instalar). Instale só uma: os dois arquivos têm o mesmo nome.
 
-> **Estado da versão ultrawide:** jogada em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz. As fases rodaram a 240 FPS, na velocidade normal. Outros formatos, como 32:9, e outras taxas de atualização só foram conferidos em simulações fora do jogo. Uma campanha completa, o modo online e o Linux/Steam Deck não foram testados.
+> **Estado da versão ultrawide (v9):** nova, e por enquanto só conferida em simulações fora do jogo. As versões logo antes dela foram jogadas em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz, e as fases rodaram a 240 FPS, na velocidade normal. Outros formatos, outras taxas de atualização, uma campanha completa, o modo online e o Linux/Steam Deck não foram testados no jogo real.
 >
-> **Estado da versão só FPS:** nova, e **ainda não foi jogada no jogo real** nem em uma tela 16:9. Ela usa o mesmo código de FPS da versão ultrawide, e só foi conferida em simulação, de 75 a 240 Hz.
+> **Estado da versão só FPS (v2):** só foi conferida em simulações, de 60 a 240 Hz. **Ainda não foi jogada no jogo real.** Ela usa o mesmo código de FPS da versão ultrawide.
+>
+> **Versões anteriores:** [ultrawide v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), jogada no PC real acima, e [só FPS v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
+
+### O que há de novo na v9 e na v2
+
+- **Início seguro:** se o jogo fechar por erro duas vezes seguidas, o mod desliga uma parte dele na próxima vez ([detalhes](#início-seguro)).
+- **Registro de erros:** o log tenta anotar por que o jogo fechou, para o problema poder ser encontrado.
+- **Conferência da instalação:** uma mensagem em inglês explica o que fazer se o `FNA3D_orig.dll` estiver faltando ou for uma cópia antiga do mod.
+- **Mais leve para o processador** enquanto espera a próxima imagem.
+
+Um jogador relatou que o jogo fecha ao escolher **Story**. Isso não aconteceu no nosso PC de teste e a causa ainda não é conhecida, então esta versão pode não resolver. Se acontecer com você, [envie o log](#problemas-comuns).
 
 ## O que o mod faz
 
@@ -58,12 +69,12 @@ Streets of Rage 4\x64\
 
 | Versão | Arquivo de log | Deve conter |
 | --- | --- | --- |
-| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v8b applied` |
-| Só FPS | `unlockfps.log` | `OK: unlock fps v1 (16:9) applied` |
+| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v9 applied` |
+| Só FPS | `unlockfps.log` | `OK: unlock fps v2 (16:9) applied` |
 
 Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Configurações > Sistema > Tela > Tela avançada**.
 
-**Vai trocar de versão?** Feche o jogo e substitua só o `FNA3D.dll` do mod. Deixe o `FNA3D_orig.dll` como está.
+**Vai atualizar ou trocar de versão?** Feche o jogo e substitua só o `FNA3D.dll` do mod. Deixe o `FNA3D_orig.dll` como está.
 
 ## Opções
 
@@ -74,6 +85,18 @@ Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Conf
 | Manter a área de luta original em 16:9 para jogar online (só na versão ultrawide) | Crie um arquivo vazio chamado `ultrawide_online.txt` em `x64` |
 
 Reinicie o jogo depois de criar ou apagar um desses arquivos. O Windows pode esconder o final `.txt`, então confira se o nome não ficou `fps60.txt.txt`.
+
+### Início seguro
+
+O mod conta quantas vezes seguidas o jogo fechou por erro, no arquivo `mod_safe.txt` em `x64`:
+
+| Erros seguidos | Versão ultrawide | Versão só FPS |
+| --- | --- | --- |
+| 2 | FPS alto desligado | Mod desligado |
+| 4 | Preenchimento das laterais também desligado | Mod desligado |
+| 6 | Mod desligado | Mod desligado |
+
+Para ligar tudo de novo, feche o jogo e apague o `mod_safe.txt`. Alguns tipos de fechamento não podem ser detectados e não são contados.
 
 ### Jogar online
 
@@ -89,9 +112,11 @@ Você também pode apagar o log e os arquivos `.txt` que criou.
 
 ## Problemas comuns
 
+- **O jogo fecha sozinho (por exemplo, no Story):** [abra uma issue](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/issues) com o `ultrawide.log` ou o `unlockfps.log` da pasta `x64`, a sua resolução e taxa de atualização. Guarde o log antes de abrir o jogo de novo, porque cada início o substitui. Você também pode tentar a opção `fps60.txt`.
+- **O FPS alto parou sozinho:** procure `SAFE START` no log e veja [Início seguro](#início-seguro).
 - **O jogo não abre:** confira se `FNA3D.dll` e `FNA3D_orig.dll` estão os dois em `x64`. Se continuar falhando, desinstale o mod e [abra uma issue](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/issues).
 - **O mod sumiu depois de uma atualização ou verificação de arquivos:** a Steam colocou o `FNA3D.dll` original de volta. Apague o `FNA3D_orig.dll` antigo e repita a instalação.
-- **O log diz "unknown game version":** a atualização mudou o código do jogo. O mod se desliga e o jogo roda normalmente.
+- **O log diz "unknown game version":** o seu jogo é de uma versão diferente daquela para a qual o mod foi feito. O mod se desliga e o jogo roda normalmente.
 - **O log diz "renderer is not D3D11":** a imagem continua larga, mas as laterais vazias não são preenchidas.
 - **O Windows ou o antivírus avisa sobre o arquivo:** a DLL não tem assinatura digital paga e altera o jogo na memória, e alguns antivírus desconfiam disso. O código completo está em [src](src), e as somas de verificação estão aqui: [ultrawide](download/SHA256SUMS.txt), [só FPS](download/fps-only/SHA256SUMS.txt).
 - **Algo ficou estranho:** abra uma issue com um print, a fase, a sua resolução e taxa de atualização, e o arquivo de log.
@@ -113,6 +138,7 @@ Compile com o mingw-w64 executando `src/build.sh` (ultrawide) ou `src/fps-only/b
 - `src/hooks.c`: câmera e limites da jogabilidade.
 - `src/fill.c`: preenchimento das laterais, menus e cutscenes (Direct3D 11).
 - `src/fps.c`: ritmo dos quadros e suavização do movimento.
+- `src/crash.c`: proteção contra erros e registro deles.
 - `src/fps-only`: o código da versão só FPS.
 
 ## Créditos

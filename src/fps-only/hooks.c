@@ -71,7 +71,7 @@ static void h_view_done(Regs*r){ /* camera shake is applied now; same local vari
 static void h_clear(Regs*r){ f_clear=1; f_world=1; f_scene=1; f_hud=0; }
 static void h_bg(Regs*r){ f_bg=1; }  /* background drawn, characters not yet */
 static void h_cut(Regs*r){ f_cut=1; } /* scene drawn, HUD not yet */
-static void h_video(Regs*r){ f_video=1; }
+static void h_video(Regs*r){ f_video=1; uw_step="drawing a video"; }
 static const Hook H[]={
 #ifndef FPS_ONLY
   {0x186cd0,0x52ba40,0,r_hud},{0x3be96f,0x52ba40,0,r_hud},{0x3d4c5c,0x52ba40,0,r_bounds},

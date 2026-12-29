@@ -1,4 +1,4 @@
-![Streets of Rage 4 Ultrawide + Unlock FPS: uma rua neon à noite que continua além de um quadro 16:9](assets/cover.jpg)
+![Streets of Rage 4 Ultrawide + Unlock FPS: o título do mod em uma explosão no estilo de quadrinhos](assets/cover.jpg)
 
 # Streets of Rage 4 Ultrawide + Unlock FPS
 
@@ -100,4 +100,4 @@ Compile com o mingw-w64 executando `src/build.sh`.
 
 ## Créditos
 
-Streets of Rage 4 pertence aos seus desenvolvedores e distribuidores. Este é um mod de fã, não oficial, sem vínculo com eles nem aprovação deles, e você precisa ter o jogo. O repositório não contém arquivos do jogo, e a capa é uma arte original feita para o mod.
+Streets of Rage 4 foi criado por Dotemu, Lizardcube e Guard Crush Games. Streets of Rage é uma série da SEGA. Todos os direitos pertencem aos seus donos. Este é um mod de fã, não oficial, sem vínculo com eles nem aprovação deles, e você precisa ter o jogo. O repositório não contém arquivos do jogo, e a capa é uma arte original feita para o mod.

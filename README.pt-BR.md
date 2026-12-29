@@ -6,13 +6,22 @@
 
 Um mod que faz o Streets of Rage 4 preencher telas ultrawide (21:9, 32:9 e outras) e desenha uma imagem por atualização do monitor, na velocidade original do jogo.
 
-## ⬇️ [Baixar o mod (FNA3D.dll)](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/FNA3D.dll)
+## ⬇️ Download: escolha a sua versão
 
-Um arquivo só, de 63 KB, para a versão Steam no Windows. Depois siga a [instalação em 4 passos](#instalar).
+| Sua tela | Versão | Download |
+| --- | --- | --- |
+| **21:9, 32:9 ou mais larga** (2560x1080, 3440x1440, 5120x1440) | **Ultrawide + Unlock FPS** | **[Baixar FNA3D.dll](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/FNA3D.dll)** |
+| **16:9** (1920x1080, 2560x1440, 3840x2160) | **Só Unlock FPS** | **[Baixar FNA3D.dll](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/fps-only/FNA3D.dll)** |
 
-> **Estado:** jogado em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz. As fases rodaram a 240 FPS, na velocidade normal. Outros formatos, como 32:9, e outras taxas de atualização só foram conferidos em simulações fora do jogo. Uma campanha completa, o modo online e o Linux/Steam Deck não foram testados.
+As duas são para a versão Steam no Windows e se instalam do mesmo jeito, em [4 passos](#instalar). Instale só uma: os dois arquivos têm o mesmo nome.
+
+> **Estado da versão ultrawide:** jogada em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz. As fases rodaram a 240 FPS, na velocidade normal. Outros formatos, como 32:9, e outras taxas de atualização só foram conferidos em simulações fora do jogo. Uma campanha completa, o modo online e o Linux/Steam Deck não foram testados.
+>
+> **Estado da versão só FPS:** nova, e **ainda não foi jogada no jogo real** nem em uma tela 16:9. Ela usa o mesmo código de FPS da versão ultrawide, e só foi conferida em simulação, de 75 a 240 Hz.
 
 ## O que o mod faz
+
+A versão só FPS inclui apenas a linha **Taxa de quadros** abaixo. Ela deixa a imagem, a área de luta, os menus e as cutscenes como no jogo original.
 
 | | Jogo original | Com o mod |
 | --- | --- | --- |
@@ -33,7 +42,7 @@ Você precisa da versão Steam no Windows.
 
 1. **Feche o jogo e abra a pasta dele.** Na Steam, clique com o botão direito em Streets of Rage 4, escolha **Gerenciar > Explorar arquivos locais** e abra a pasta `x64`.
 2. **Renomeie o arquivo do jogo** `FNA3D.dll` para `FNA3D_orig.dll`. Não apague: o mod precisa dele.
-3. **[Baixe o FNA3D.dll do mod](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/FNA3D.dll)** e coloque na mesma pasta `x64`.
+3. **Baixe o `FNA3D.dll` do mod** para [a sua tela](#%EF%B8%8F-download-escolha-a-sua-versão) e coloque na mesma pasta `x64`.
 4. **Abra o jogo pela Steam** e escolha nas opções a resolução do seu monitor.
 
 A pasta deve ficar assim:
@@ -41,13 +50,20 @@ A pasta deve ficar assim:
 ```
 Streets of Rage 4\x64\
   SOR4.exe          o jogo, sem alteração
-  FNA3D.dll         o mod (63 KB)
+  FNA3D.dll         o mod
   FNA3D_orig.dll    o arquivo do próprio jogo, renomeado (738 KB)
 ```
 
-**Funcionou?** Abra o `ultrawide.log` na pasta `x64`. Ele deve conter `OK: ultrawide fix v8b applied`.
+**Funcionou?** Depois de abrir o jogo uma vez, abra o log na pasta `x64`:
+
+| Versão | Arquivo de log | Deve conter |
+| --- | --- | --- |
+| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v8b applied` |
+| Só FPS | `unlockfps.log` | `OK: unlock fps v1 (16:9) applied` |
 
 Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Configurações > Sistema > Tela > Tela avançada**.
+
+**Vai trocar de versão?** Feche o jogo e substitua só o `FNA3D.dll` do mod. Deixe o `FNA3D_orig.dll` como está.
 
 ## Opções
 
@@ -55,13 +71,13 @@ Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Conf
 | --- | --- |
 | Alternar entre 60 FPS e desbloqueado durante o jogo | Aperte **F8** |
 | Ficar sempre em 60 FPS | Crie um arquivo vazio chamado `fps60.txt` em `x64` |
-| Manter a área de luta original em 16:9 para jogar online | Crie um arquivo vazio chamado `ultrawide_online.txt` em `x64` |
+| Manter a área de luta original em 16:9 para jogar online (só na versão ultrawide) | Crie um arquivo vazio chamado `ultrawide_online.txt` em `x64` |
 
 Reinicie o jogo depois de criar ou apagar um desses arquivos. O Windows pode esconder o final `.txt`, então confira se o nome não ficou `fps60.txt.txt`.
 
 ### Jogar online
 
-A área de luta maior pode dessincronizar a partida com quem não usa o mesmo mod e o mesmo formato de tela. Crie o `ultrawide_online.txt` antes de jogar online. A imagem continua ultrawide, e só os limites da jogabilidade voltam ao 16:9.
+Na versão ultrawide, a área de luta maior pode dessincronizar a partida com quem não usa o mesmo mod e o mesmo formato de tela. Crie o `ultrawide_online.txt` antes de jogar online. A imagem continua ultrawide, e só os limites da jogabilidade voltam ao 16:9.
 
 ## Desinstalar
 
@@ -69,7 +85,7 @@ A área de luta maior pode dessincronizar a partida com quem não usa o mesmo mo
 2. Em `x64`, apague o `FNA3D.dll` do mod.
 3. Renomeie o `FNA3D_orig.dll` de volta para `FNA3D.dll`.
 
-Você também pode apagar o `ultrawide.log` e os arquivos `.txt` que criou.
+Você também pode apagar o log e os arquivos `.txt` que criou.
 
 ## Problemas comuns
 
@@ -77,8 +93,8 @@ Você também pode apagar o `ultrawide.log` e os arquivos `.txt` que criou.
 - **O mod sumiu depois de uma atualização ou verificação de arquivos:** a Steam colocou o `FNA3D.dll` original de volta. Apague o `FNA3D_orig.dll` antigo e repita a instalação.
 - **O log diz "unknown game version":** a atualização mudou o código do jogo. O mod se desliga e o jogo roda normalmente.
 - **O log diz "renderer is not D3D11":** a imagem continua larga, mas as laterais vazias não são preenchidas.
-- **O Windows ou o antivírus avisa sobre o arquivo:** a DLL não tem assinatura digital paga e altera o jogo na memória, e alguns antivírus desconfiam disso. O código completo está em [src](src), e a soma de verificação está em [SHA256SUMS.txt](download/SHA256SUMS.txt).
-- **Algo ficou estranho:** abra uma issue com um print, a fase, a sua resolução e taxa de atualização, e o `ultrawide.log`.
+- **O Windows ou o antivírus avisa sobre o arquivo:** a DLL não tem assinatura digital paga e altera o jogo na memória, e alguns antivírus desconfiam disso. O código completo está em [src](src), e as somas de verificação estão aqui: [ultrawide](download/SHA256SUMS.txt), [só FPS](download/fps-only/SHA256SUMS.txt).
+- **Algo ficou estranho:** abra uma issue com um print, a fase, a sua resolução e taxa de atualização, e o arquivo de log.
 
 ## Limites conhecidos
 
@@ -91,12 +107,13 @@ Você também pode apagar o `ultrawide.log` e os arquivos `.txt` que criou.
 
 Quem só quer jogar não precisa desta parte. A DLL entra no lugar da biblioteca gráfica do jogo, repassa as chamadas ao `FNA3D_orig.dll` e altera o código do jogo na memória. Antes disso ela confere os bytes esperados e, se forem diferentes, não muda nada.
 
-Compile com o mingw-w64 executando `src/build.sh`.
+Compile com o mingw-w64 executando `src/build.sh` (ultrawide) ou `src/fps-only/build.sh` (só FPS).
 
 - `src/uw.c`: carregamento, conferência da versão e alterações.
 - `src/hooks.c`: câmera e limites da jogabilidade.
 - `src/fill.c`: preenchimento das laterais, menus e cutscenes (Direct3D 11).
 - `src/fps.c`: ritmo dos quadros e suavização do movimento.
+- `src/fps-only`: o código da versão só FPS.
 
 ## Créditos
 

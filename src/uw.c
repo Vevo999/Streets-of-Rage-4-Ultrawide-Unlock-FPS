@@ -13,7 +13,7 @@
 #else
 #define N (sizeof patches/sizeof patches[0])
 #define LOGFILE "ultrawide.log"
-#define TITLE "ultrawide fix v9"
+#define TITLE "ultrawide fix v10"
 #endif
 #define PL 1100
 #define SAFEFILE "mod_safe.txt"
@@ -146,6 +146,12 @@ __declspec(dllexport) int uw_apply(unsigned char*base){
   { unsigned char b[7]={0xe9,0,0,0,0,0x90,0x90}; int rel=(int)(rat-(base+RW+5)); memcpy(b+1,&rel,4); put(base+RW,b,7); }
 #endif
   for(i=0;i<4;i++){ unsigned char b[7]={0xe9,0,0,0,0,0x90,0x90}; int rel=(int)(fat[i]-(base+fj[i].rva+5)); memcpy(b+1,&rel,4); put(base+fj[i].rva,b,fj[i].n); }
+#ifndef FPS_ONLY
+  { /* the game's five 16:9 numbers; another ultrawide edit of SOR4.exe changes them and that breaks the sizes */
+    static const unsigned ar[5]={0xfda540,0xfda640,0xfda730,0xfdd3a8,0xfdd3ac}; static const unsigned char k[4]={0x39,0x8e,0xe3,0x3f}; int bad=0;
+    for(i=0;i<5;i++)if(memcmp(base+ar[i],k,4)){bad++;put(base+ar[i],k,4);}
+    if(bad){char b[160];wsprintfA(b,"NOTE: SOR4.exe has another ultrawide edit (%d numbers changed); put back to 16:9 in memory\r\n",bad);uw_log(b);} }
+#endif
   uw_on=1; uw_log("OK: " TITLE " applied\r\n"); crash_init(base,size,self);
 #ifndef FPS_ONLY
   if(uw_marker("ultrawide_online.txt")){ uw_narrow_gameplay=1; uw_log("ultrawide_online.txt found: gameplay limits stay 16:9\r\n"); }

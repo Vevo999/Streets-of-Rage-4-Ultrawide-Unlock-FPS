@@ -15,13 +15,19 @@ A mod that makes Streets of Rage 4 fill ultrawide screens (21:9, 32:9 and others
 
 Both are for the Steam version on Windows and install the same way, in [4 steps](#install). Install only one: the two files have the same name.
 
-> **Status of the ultrawide version (v9):** new, and checked only in simulations outside the game so far. The versions just before it were played on one real PC, on Windows, at 3440x1440 (21:9) and 240 Hz, and the levels ran at 240 FPS at normal speed. Other ratios, other refresh rates, a full playthrough, online play and Linux/Steam Deck have not been tested in the real game.
+> **Status of the ultrawide version (v10):** new, and checked only in simulations outside the game so far. The version just before it (v9) was played on one real PC, on Windows, at 3440x1440 (21:9) and 240 Hz, and the levels ran at 240 FPS at normal speed. Other ratios, other refresh rates, a full playthrough, online play and Linux/Steam Deck have not been tested in the real game.
 >
 > **Status of the FPS-only version (v2):** checked only in simulations from 60 to 240 Hz. **Not yet played in the real game.** It uses the same FPS code as the ultrawide version.
 >
-> **Previous versions:** [ultrawide v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), played on the real PC above, and [FPS only v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
+> **Previous versions:** [ultrawide v9](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/v9/FNA3D.dll) and [v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), both played on the real PC above, and [FPS only v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
 
-### What is new in v9 and v2
+### What is new in v10 (ultrawide)
+
+- **Giant health bar and interface on 32:9:** the interface now always uses the original 16:9 size, in the centre of the screen. A player reported it at twice the size. We could reproduce that only when `SOR4.exe` also had another ultrawide edit (a hex edit), so v10 ignores such edits and writes a `NOTE` in the log when it finds one.
+
+The FPS-only version did not change (v2).
+
+### What was new in v9 and v2
 
 - **Safe start:** if the game closes because of an error twice in a row, the mod turns off part of itself the next time ([details](#safe-start)).
 - **Error notes:** the log tries to record why the game closed, so a problem can be found.
@@ -69,7 +75,7 @@ Streets of Rage 4\x64\
 
 | Version | Log file | It should contain |
 | --- | --- | --- |
-| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v9 applied` |
+| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v10 applied` |
 | FPS only | `unlockfps.log` | `OK: unlock fps v2 (16:9) applied` |
 
 For more than 60 FPS, the monitor must be set above 60 Hz in Windows: **Settings > System > Display > Advanced display**.
@@ -119,6 +125,7 @@ You can also delete the log and the `.txt` files you created.
 - **The log says "unknown game version":** your game is a different version from the one the mod was made for. The mod turns itself off and the game runs as normal.
 - **The log says "renderer is not D3D11":** the picture is still wide, but the empty sides are not filled.
 - **Windows or the antivirus warns about the file:** the DLL has no paid digital signature and changes the game in memory, which some antivirus programs distrust. The full source is in [src](src), and the checksums are here: [ultrawide](download/SHA256SUMS.txt), [FPS only](download/fps-only/SHA256SUMS.txt).
+- **The health bar and interface are huge:** update to v10 or later. If it still happens, send the log and a screenshot.
 - **Something looks wrong:** open an issue with a screenshot, the level, your resolution and refresh rate, and the log file.
 
 ## Known limits

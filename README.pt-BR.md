@@ -15,13 +15,19 @@ Um mod que faz o Streets of Rage 4 preencher telas ultrawide (21:9, 32:9 e outra
 
 As duas são para a versão Steam no Windows e se instalam do mesmo jeito, em [4 passos](#instalar). Instale só uma: os dois arquivos têm o mesmo nome.
 
-> **Estado da versão ultrawide (v9):** nova, e por enquanto só conferida em simulações fora do jogo. As versões logo antes dela foram jogadas em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz, e as fases rodaram a 240 FPS, na velocidade normal. Outros formatos, outras taxas de atualização, uma campanha completa, o modo online e o Linux/Steam Deck não foram testados no jogo real.
+> **Estado da versão ultrawide (v10):** nova, e por enquanto só conferida em simulações fora do jogo. A versão logo antes dela (v9) foi jogada em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz, e as fases rodaram a 240 FPS, na velocidade normal. Outros formatos, outras taxas de atualização, uma campanha completa, o modo online e o Linux/Steam Deck não foram testados no jogo real.
 >
 > **Estado da versão só FPS (v2):** só foi conferida em simulações, de 60 a 240 Hz. **Ainda não foi jogada no jogo real.** Ela usa o mesmo código de FPS da versão ultrawide.
 >
-> **Versões anteriores:** [ultrawide v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), jogada no PC real acima, e [só FPS v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
+> **Versões anteriores:** [ultrawide v9](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/v9/FNA3D.dll) e [v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), as duas jogadas no PC real acima, e [só FPS v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
 
-### O que há de novo na v9 e na v2
+### O que há de novo na v10 (ultrawide)
+
+- **Barra de vida e interface gigantes em 32:9:** a interface agora usa sempre o tamanho original do 16:9, no centro da tela. Um jogador relatou que ela aparecia com o dobro do tamanho. Só conseguimos reproduzir isso quando o `SOR4.exe` também tinha outra modificação de ultrawide (edição hex), então a v10 ignora essas edições e escreve um aviso `NOTE` no log quando encontra uma.
+
+A versão só FPS não mudou (v2).
+
+### O que chegou na v9 e na v2
 
 - **Início seguro:** se o jogo fechar por erro duas vezes seguidas, o mod desliga uma parte dele na próxima vez ([detalhes](#início-seguro)).
 - **Registro de erros:** o log tenta anotar por que o jogo fechou, para o problema poder ser encontrado.
@@ -69,7 +75,7 @@ Streets of Rage 4\x64\
 
 | Versão | Arquivo de log | Deve conter |
 | --- | --- | --- |
-| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v9 applied` |
+| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v10 applied` |
 | Só FPS | `unlockfps.log` | `OK: unlock fps v2 (16:9) applied` |
 
 Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Configurações > Sistema > Tela > Tela avançada**.
@@ -119,6 +125,7 @@ Você também pode apagar o log e os arquivos `.txt` que criou.
 - **O log diz "unknown game version":** o seu jogo é de uma versão diferente daquela para a qual o mod foi feito. O mod se desliga e o jogo roda normalmente.
 - **O log diz "renderer is not D3D11":** a imagem continua larga, mas as laterais vazias não são preenchidas.
 - **O Windows ou o antivírus avisa sobre o arquivo:** a DLL não tem assinatura digital paga e altera o jogo na memória, e alguns antivírus desconfiam disso. O código completo está em [src](src), e as somas de verificação estão aqui: [ultrawide](download/SHA256SUMS.txt), [só FPS](download/fps-only/SHA256SUMS.txt).
+- **A barra de vida e a interface estão enormes:** atualize para a v10 ou mais nova. Se continuar, envie o log e um print.
 - **Algo ficou estranho:** abra uma issue com um print, a fase, a sua resolução e taxa de atualização, e o arquivo de log.
 
 ## Limites conhecidos

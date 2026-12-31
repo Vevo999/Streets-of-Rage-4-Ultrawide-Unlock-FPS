@@ -58,6 +58,14 @@ void uw_cam_get(int*a,int*b){*a=g_leftw;*b=uw_extra;} void uw_cam_set(int a,int 
 /* width used to push players who are left behind: follow the real edge of the picture */
 static int r_leftw(int h){ return g_leftw?g_leftw:(int)((long long)h*16/9); }
 static Rect*r_hud(Rect*o,V2 c,V2 s,void*sp){ if(uw_wide())c.x+=g_dx; return mk(o,c,s); } /* names and bars above characters */
+/* The HUD and the menus live in the largest 16:9 area of the picture. The game takes that ratio from two numbers in
+   its data, which the usual "ultrawide hex edits" change too: then the HUD is laid out over the whole width and is
+   twice as big on 32:9. This version of the game's function always uses 16:9, whatever those numbers say. */
+static Rect*r_fit(Rect*o,V2 s,float ratio_of_the_game){ const float k=16.f/9; float t=s.y*k,b=s.x/k; (void)ratio_of_the_game;
+  if((int)s.y==(int)b||(int)s.x==(int)t){o->x0=o->y0=0;o->x1=s.x;o->y1=s.y;}
+  else if(s.x>t){o->x0=(s.x-t)*.5f;o->y0=0;o->x1=t+o->x0;o->y1=s.y;}
+  else {o->x0=0;o->y0=(s.y-b)*.5f;o->x1=s.x;o->y1=b+o->y0;}
+  return o; }
 /* ---- drawing ---- */
 static void h_view(Regs*r){ /* rdx = camera position used for drawing */
   V3*p=(V3*)r->rdx; f_scene=1; f_hud=0; g_dx=0; g_pos=0; if(!uw_wide()||!p||!(p->z>0))return;
@@ -78,6 +86,7 @@ static const Hook H[]={
   {0x3d64a2,0x3d4710,h_reset,0},{0x3d6a5c,0x5729a0,h_shape,0},
   {0x366a53,0x3b71b0,h_view,0},{0x366a58,0x422cf0,h_view_done,0},
   {0x3c1ddb,0x51f350,h_clear,0},{0x3c4187,0x0d5e60,h_cut,0},{0x3c2b5b,0x8c7600,h_bg,0},{0x44a929,0x3d3ef0,0,r_leftw},{0x5792cd,0x52e770,h_video,0},
+  {0x5a7483,0x53d6d0,0,r_fit},{0x5a7530,0x53d6d0,0,r_fit},
 #endif
   {0x2eafff,0x5ab5f0,(void*)fps_tick,0},{0x2e035a,0x366930,fps_draw,0},{0x2e0370,0x2fa4f0,(void*)fps_drawn,0},{0x2e037a,0x2de860,(void*)fps_drawn_level,0}};
 const unsigned uw_walls[]={0x386df0,0x426da4,0x426db7,0x4279ab,0x4279bf,0x4279e4,0x44a94a,0x4762c2,0x4a7861,0x4bcb44};

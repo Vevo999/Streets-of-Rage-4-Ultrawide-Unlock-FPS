@@ -152,7 +152,7 @@ X void FNA3D_SetVertexBufferData(void*d,void*b,int off,void*p,int n,int es,int s
 X void FNA3D_SwapBuffers(void*d,void*a,void*b,void*w){static void(*FNA3D_SwapBuffers_o)(void*,void*,void*,void*);
   f_cut=f_bg=filled=0; if(f_video==1)run(d,2); else if(!f_video&&!f_world)run(d,1);
   f_clear=f_world=f_hud=f_video=f_scene=0;
-  if(s_n++%60==2)fps_refresh(w?w:s_win); fps_wait(s_int==3); FN(FNA3D_SwapBuffers)(d,a,b,w); fps_shown();}
+  hud_read(); if(s_n++%60==2)fps_refresh(w?w:s_win); fps_wait(s_int==3); FN(FNA3D_SwapBuffers)(d,a,b,w); fps_shown();}
 #ifdef UW_TEST
 X void uwt_flags(int cut,int world,int hud,int video,float gl,float gr){f_cut=cut;f_world=world;f_hud=hud;f_video=video;f_gl=gl;f_gr=gr;}
 X void uwt_run(void*d,int m){run(d,m);}

@@ -14,6 +14,7 @@ extern int uw_level, uw_closing, uw_quit; void uw_failed(void); /* safe start */
 /* frame state written by hooks.c, consumed by fill.c */
 extern int f_scene, f_clear, f_cut, f_bg, f_world, f_hud, f_video;
 extern float f_gl, f_gr;            /* scenery limits of this frame in pixels */
+extern int hud_size, hud_place; void hud_read(void); /* HUD chosen by the player */
 int uw_wide(void);                   /* window wider than 16:9 */
 /* fps.c */
 extern int fps_on; extern volatile int fps_skip;

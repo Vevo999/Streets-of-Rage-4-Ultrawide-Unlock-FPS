@@ -13,7 +13,7 @@
 #else
 #define N (sizeof patches/sizeof patches[0])
 #define LOGFILE "ultrawide.log"
-#define TITLE "ultrawide fix v10"
+#define TITLE "ultrawide fix v11"
 #endif
 #define PL 1100
 #define SAFEFILE "mod_safe.txt"
@@ -29,6 +29,17 @@ void uw_log(const char*s){
   HANDLE h=CreateFileW(p,FILE_APPEND_DATA,FILE_SHARE_READ,0,started?OPEN_ALWAYS:CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0);
   started=1; if(h==INVALID_HANDLE_VALUE)return; WriteFile(h,s,lstrlenA(s),&w,0); CloseHandle(h);
 }
+#ifndef FPS_ONLY
+/* hud_size.txt: "size place" in percent, read again while the game runs */
+void hud_read(void){ static DWORD last,seen=1; static FILETIME ft; WCHAR p[PL]; WIN32_FILE_ATTRIBUTE_DATA a; char b[64]={0}; DWORD r=0,now=GetTickCount(); int v[2]={100,100},i=0,k,n;
+  if(last&&now-last<200)return; last=now|1; path_of(p,"hud_size.txt");
+  if(!GetFileAttributesExW(p,GetFileExInfoStandard,&a)){if(seen){seen=0;hud_size=hud_place=100;}return;}
+  if(seen==2&&!CompareFileTime(&ft,&a.ftLastWriteTime))return;
+  HANDLE h=CreateFileW(p,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,0,OPEN_EXISTING,0,0); if(h==INVALID_HANDLE_VALUE)return;
+  ReadFile(h,b,sizeof b-1,&r,0); CloseHandle(h); if(!r)return; ft=a.ftLastWriteTime; seen=2;
+  for(k=0;k<2;k++){ while(b[i]&&(b[i]<'0'||b[i]>'9'))i++; if(!b[i])break; for(n=0;b[i]>='0'&&b[i]<='9';i++)if(n<10000)n=n*10+b[i]-'0'; v[k]=n; }
+  hud_size=v[0]<50?50:v[0]>200?200:v[0]; hud_place=v[1]>100?100:v[1]; }
+#endif
 /* Safe start: counts the times in a row that the game closed by an error. Two in a row turn off one part of
    the mod at the next start: 1 high fps, 2 also the sides drawn on the GPU, 3 everything. A normal exit
    forgets a single error. Another version of the mod, or deleting mod_safe.txt, starts from zero. */
@@ -167,6 +178,7 @@ BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
   return TRUE;
 }
 #ifdef UW_TEST
+__declspec(dllexport) void uwt_read(int*o){hud_read();o[0]=hud_size;o[1]=hud_place;}
 static ULONG_PTR seen[4]; static void rec(Regs*r){seen[0]=r->rcx;seen[1]=r->rdx;seen[2]=((ULONG_PTR*)(&r->ret+1))[4];r->rcx=77;__asm__ volatile("pcmpeqd %%xmm0,%%xmm0\n pcmpeqd %%xmm3,%%xmm3\n mov $5,%%r10\n mov $6,%%r11":::"xmm0","xmm3","r10","r11");}
 static double org(int a,double b,int c,double d,int e,double f){return a+b*10+c*100+d*1000+e*10000.+f*100000;}
 __declspec(dllexport) double uwt_stub(ULONG_PTR*o){unsigned char*m=near_alloc((unsigned char*)GetModuleHandleA(0));stub_pre(m,rec,org);DWORD k;VirtualProtect(m,4096,PAGE_EXECUTE_READ,&k);double r=((double(*)(int,double,int,double,int,double))m)(1,2,3,4,5,6);memcpy(o,seen,32);return r;}

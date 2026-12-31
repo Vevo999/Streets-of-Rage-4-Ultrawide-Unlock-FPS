@@ -15,15 +15,16 @@ A mod that makes Streets of Rage 4 fill ultrawide screens (21:9, 32:9 and others
 
 Both are for the Steam version on Windows and install the same way, in [4 steps](#install). Install only one: the two files have the same name.
 
-> **Status of the ultrawide version (v10):** new, and checked only in simulations outside the game so far. The version just before it (v9) was played on one real PC, on Windows, at 3440x1440 (21:9) and 240 Hz, and the levels ran at 240 FPS at normal speed. Other ratios, other refresh rates, a full playthrough, online play and Linux/Steam Deck have not been tested in the real game.
+> **Status of the ultrawide version (v11):** new, and checked only in simulations outside the game so far. An earlier version (v9) was played on one real PC, on Windows, at 3440x1440 (21:9) and 240 Hz, and the levels ran at 240 FPS at normal speed. Other ratios, other refresh rates, a full playthrough, online play and Linux/Steam Deck have not been tested in the real game.
 >
 > **Status of the FPS-only version (v2):** checked only in simulations from 60 to 240 Hz. **Not yet played in the real game.** It uses the same FPS code as the ultrawide version.
 >
 > **Previous versions:** [ultrawide v9](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/v9/FNA3D.dll) and [v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), both played on the real PC above, and [FPS only v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
 
-### What is new in v10 (ultrawide)
+### What is new in v11 (ultrawide)
 
-- **Giant health bar and interface on 32:9:** the interface now always uses the original 16:9 size, in the centre of the screen. A player reported it at twice the size. We could reproduce that only when `SOR4.exe` also had another ultrawide edit (a hex edit), so v10 ignores such edits and writes a `NOTE` in the log when it finds one.
+- **Giant health bar fixed:** in levels, the mod itself made the HUD too big on wide screens (twice the size on 32:9, about a third bigger on 21:9) and pushed the boss bar off the bottom. It now has the original size. v10 did not fix this: its notes wrongly blamed other edits of `SOR4.exe`.
+- **HUD Size program:** choose the size and the position of the HUD with sliders ([how to use it](#hud-size)).
 
 The FPS-only version did not change (v2).
 
@@ -75,7 +76,7 @@ Streets of Rage 4\x64\
 
 | Version | Log file | It should contain |
 | --- | --- | --- |
-| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v10 applied` |
+| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v11 applied` |
 | FPS only | `unlockfps.log` | `OK: unlock fps v2 (16:9) applied` |
 
 For more than 60 FPS, the monitor must be set above 60 Hz in Windows: **Settings > System > Display > Advanced display**.
@@ -91,6 +92,16 @@ For more than 60 FPS, the monitor must be set above 60 Hz in Windows: **Settings
 | Keep the original 16:9 fighting area for online play (ultrawide version only) | Create an empty file named `ultrawide_online.txt` in `x64` |
 
 Restart the game after creating or deleting one of these files. Windows may hide the `.txt` ending, so check that the name is not `fps60.txt.txt`.
+
+### HUD size
+
+For the ultrawide version, v11 or later.
+
+1. **[Download HUD-Size.exe](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/HUD-Size.exe)** and put it in the `x64` folder, next to the mod's `FNA3D.dll`.
+2. Open it and move the sliders. **Size** goes from 50% to 200% (100% is the original size). **Position** goes from near the centre (0%) to the edges of the screen (100%).
+3. The change shows at once in a level, even with the game open: use Alt+Tab to switch between them.
+
+It changes the health bars, hit counter, boss bar and other parts of the HUD in levels. Menus keep their size. The program only writes the file `hud_size.txt`; delete that file to go back to 100%. With two or more players, large sizes can make the bars overlap. Windows may warn about the program because it has no paid signature.
 
 ### Safe start
 
@@ -125,7 +136,7 @@ You can also delete the log and the `.txt` files you created.
 - **The log says "unknown game version":** your game is a different version from the one the mod was made for. The mod turns itself off and the game runs as normal.
 - **The log says "renderer is not D3D11":** the picture is still wide, but the empty sides are not filled.
 - **Windows or the antivirus warns about the file:** the DLL has no paid digital signature and changes the game in memory, which some antivirus programs distrust. The full source is in [src](src), and the checksums are here: [ultrawide](download/SHA256SUMS.txt), [FPS only](download/fps-only/SHA256SUMS.txt).
-- **The health bar and interface are huge:** update to v10 or later. If it still happens, send the log and a screenshot.
+- **The health bar and interface are huge:** update to v11 or later, or choose a smaller size with [HUD Size](#hud-size). If it still happens, send the log and a screenshot.
 - **Something looks wrong:** open an issue with a screenshot, the level, your resolution and refresh rate, and the log file.
 
 ## Known limits
@@ -146,6 +157,7 @@ Build it with mingw-w64 by running `src/build.sh` (ultrawide) or `src/fps-only/b
 - `src/fill.c`: side filling, menus and cutscenes (Direct3D 11).
 - `src/fps.c`: frame pacing and movement smoothing.
 - `src/crash.c`: error protection and error notes.
+- `src/hud-size`: the HUD Size program.
 - `src/fps-only`: the source of the FPS-only version.
 
 ## Credits

@@ -15,15 +15,16 @@ Um mod que faz o Streets of Rage 4 preencher telas ultrawide (21:9, 32:9 e outra
 
 As duas são para a versão Steam no Windows e se instalam do mesmo jeito, em [4 passos](#instalar). Instale só uma: os dois arquivos têm o mesmo nome.
 
-> **Estado da versão ultrawide (v10):** nova, e por enquanto só conferida em simulações fora do jogo. A versão logo antes dela (v9) foi jogada em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz, e as fases rodaram a 240 FPS, na velocidade normal. Outros formatos, outras taxas de atualização, uma campanha completa, o modo online e o Linux/Steam Deck não foram testados no jogo real.
+> **Estado da versão ultrawide (v11):** nova, e por enquanto só conferida em simulações fora do jogo. Uma versão anterior (v9) foi jogada em um PC real, com Windows, em 3440x1440 (21:9) e 240 Hz, e as fases rodaram a 240 FPS, na velocidade normal. Outros formatos, outras taxas de atualização, uma campanha completa, o modo online e o Linux/Steam Deck não foram testados no jogo real.
 >
 > **Estado da versão só FPS (v2):** só foi conferida em simulações, de 60 a 240 Hz. **Ainda não foi jogada no jogo real.** Ela usa o mesmo código de FPS da versão ultrawide.
 >
 > **Versões anteriores:** [ultrawide v9](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/v9/FNA3D.dll) e [v8b](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/FNA3D.dll), as duas jogadas no PC real acima, e [só FPS v1](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/previous/fps-only/FNA3D.dll).
 
-### O que há de novo na v10 (ultrawide)
+### O que há de novo na v11 (ultrawide)
 
-- **Barra de vida e interface gigantes em 32:9:** a interface agora usa sempre o tamanho original do 16:9, no centro da tela. Um jogador relatou que ela aparecia com o dobro do tamanho. Só conseguimos reproduzir isso quando o `SOR4.exe` também tinha outra modificação de ultrawide (edição hex), então a v10 ignora essas edições e escreve um aviso `NOTE` no log quando encontra uma.
+- **Barra de vida gigante corrigida:** nas fases, o próprio mod deixava o HUD grande demais em telas largas (o dobro em 32:9, cerca de um terço maior em 21:9) e empurrava a barra do chefe para fora da tela. Agora ele tem o tamanho original. A v10 não corrigia isso: o texto dela culpava, por engano, outras modificações do `SOR4.exe`.
+- **Programa HUD Size:** escolha o tamanho e a posição do HUD com medidores ([como usar](#tamanho-do-hud)).
 
 A versão só FPS não mudou (v2).
 
@@ -75,7 +76,7 @@ Streets of Rage 4\x64\
 
 | Versão | Arquivo de log | Deve conter |
 | --- | --- | --- |
-| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v10 applied` |
+| Ultrawide | `ultrawide.log` | `OK: ultrawide fix v11 applied` |
 | Só FPS | `unlockfps.log` | `OK: unlock fps v2 (16:9) applied` |
 
 Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Configurações > Sistema > Tela > Tela avançada**.
@@ -91,6 +92,16 @@ Para passar de 60 FPS, o monitor precisa estar acima de 60 Hz no Windows: **Conf
 | Manter a área de luta original em 16:9 para jogar online (só na versão ultrawide) | Crie um arquivo vazio chamado `ultrawide_online.txt` em `x64` |
 
 Reinicie o jogo depois de criar ou apagar um desses arquivos. O Windows pode esconder o final `.txt`, então confira se o nome não ficou `fps60.txt.txt`.
+
+### Tamanho do HUD
+
+Para a versão ultrawide, v11 ou mais nova.
+
+1. **[Baixe o HUD-Size.exe](https://github.com/Vevo999/Streets-of-Rage-4-Ultrawide-Unlock-FPS/raw/main/download/HUD-Size.exe)** e coloque na pasta `x64`, junto do `FNA3D.dll` do mod.
+2. Abra e mova os medidores. O **tamanho** vai de 50% a 200% (100% é o original). A **posição** vai de perto do centro (0%) até as bordas da tela (100%).
+3. A mudança aparece na hora dentro da fase, mesmo com o jogo aberto: use Alt+Tab para trocar entre os dois.
+
+Ele muda as barras de vida, o contador de golpes, a barra do chefe e outras partes do HUD nas fases. Os menus mantêm o tamanho. O programa só escreve o arquivo `hud_size.txt`; apague esse arquivo para voltar a 100%. Com dois ou mais jogadores, tamanhos grandes podem sobrepor as barras. O Windows pode mostrar um aviso, porque o programa não tem assinatura paga.
 
 ### Início seguro
 
@@ -125,7 +136,7 @@ Você também pode apagar o log e os arquivos `.txt` que criou.
 - **O log diz "unknown game version":** o seu jogo é de uma versão diferente daquela para a qual o mod foi feito. O mod se desliga e o jogo roda normalmente.
 - **O log diz "renderer is not D3D11":** a imagem continua larga, mas as laterais vazias não são preenchidas.
 - **O Windows ou o antivírus avisa sobre o arquivo:** a DLL não tem assinatura digital paga e altera o jogo na memória, e alguns antivírus desconfiam disso. O código completo está em [src](src), e as somas de verificação estão aqui: [ultrawide](download/SHA256SUMS.txt), [só FPS](download/fps-only/SHA256SUMS.txt).
-- **A barra de vida e a interface estão enormes:** atualize para a v10 ou mais nova. Se continuar, envie o log e um print.
+- **A barra de vida e a interface estão enormes:** atualize para a v11 ou mais nova, ou escolha um tamanho menor com o [HUD Size](#tamanho-do-hud). Se continuar, envie o log e um print.
 - **Algo ficou estranho:** abra uma issue com um print, a fase, a sua resolução e taxa de atualização, e o arquivo de log.
 
 ## Limites conhecidos
@@ -146,6 +157,7 @@ Compile com o mingw-w64 executando `src/build.sh` (ultrawide) ou `src/fps-only/b
 - `src/fill.c`: preenchimento das laterais, menus e cutscenes (Direct3D 11).
 - `src/fps.c`: ritmo dos quadros e suavização do movimento.
 - `src/crash.c`: proteção contra erros e registro deles.
+- `src/hud-size`: o programa HUD Size.
 - `src/fps-only`: o código da versão só FPS.
 
 ## Créditos
